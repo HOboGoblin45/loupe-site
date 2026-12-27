@@ -98,6 +98,15 @@ class Pages(unittest.TestCase):
         for e in E.EDITS:
             self.assertNotIn("\u2014", e["title"] + e["h1"] + e["lead"] + e["tip"])
 
+    def test_pages_follow_the_site_style(self):
+        # A label above every headline, flat colors, and prices in the heading font.
+        for page in E.build(catalog())[0].values():
+            if "<main>" not in page:
+                continue
+            self.assertRegex(page, r'<div class="eyebrow">[^<]+</div><h1 class="serif">')
+            self.assertNotIn("gradient", page)
+        self.assertEqual(E.render_for_brands().count('class="amt serif"'), 3)
+
 
 if __name__ == "__main__":
     unittest.main()

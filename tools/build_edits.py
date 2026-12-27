@@ -139,7 +139,7 @@ PAGE_STYLE = """
 @media(max-width:860px){.offer{grid-template-columns:1fr;}}
 .tier{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:24px;display:flex;flex-direction:column;}
 .tier h3{font-size:19px;letter-spacing:-.3px;}
-.tier .amt{font-size:30px;font-weight:600;letter-spacing:-.8px;margin:8px 0 2px;}
+.tier .amt{font-size:30px;letter-spacing:-.8px;margin:8px 0 2px;}
 .tier ul{margin:16px 0 22px;padding-left:18px;}
 .tier li{margin-bottom:8px;}
 .tier .btn{margin-top:auto;justify-content:center;}
@@ -238,7 +238,7 @@ def render_edit(edit: dict, picks: list[dict], live: list[dict]) -> str:
         if os.path.exists(os.path.join(B.BRANDS_DIR, f"{B.slugify(b)}.html")))
     body = (
         '<section class="bhero"><div class="wrap">'
-        f'<h1 class="serif">{B.esc(edit["h1"])}</h1><p class="lead">{B.esc(edit["lead"])}</p>'
+        f'<div class="eyebrow">Occasion edit</div><h1 class="serif">{B.esc(edit["h1"])}</h1><p class="lead">{B.esc(edit["lead"])}</p>'
         f'<p class="muted">{len(picks)} pieces from {len(labels)} labels, ${low:,} to ${high:,}.</p>'
         '</div></section><section><div class="wrap"><div class="grid">'
         + "".join(card(p, slug) for p in picks)
@@ -282,7 +282,7 @@ def render_edits_index(live: list[dict], picks: dict[str, list[dict]]) -> str:
         f'<div class="pr">{len(picks[e["slug"]])} pieces</div></div></a>' for e in live)
     lead = "What to wear when there is a date on the calendar, from independent labels only."
     body = (
-        '<section class="bhero"><div class="wrap"><h1 class="serif">Dressed for the occasion.</h1>'
+        '<section class="bhero"><div class="wrap"><div class="eyebrow">Occasion edits</div><h1 class="serif">Dressed for the occasion.</h1>'
         f'<p class="lead">{lead}</p></div></section>'
         f'<section style="padding-bottom:56px"><div class="wrap"><div class="grid">{tiles}</div></div></section>'
     )
@@ -299,21 +299,21 @@ def render_for_brands() -> str:
         "We can show you where your prices and range sit against labels like yours."
     )
     body = (
-        '<section class="bhero"><div class="wrap"><h1 class="serif">See how you price against your real peers.</h1>'
+        '<section class="bhero"><div class="wrap"><div class="eyebrow">For brands</div><h1 class="serif">See how you price against your real peers.</h1>'
         f'<p class="lead">{lead}</p><div class="cta-row"><a class="btn" href="{mail("Free Loupe card")}">'
         'Ask for your free card</a><a class="btn btn-ghost" href="/index/">Read the public Index</a></div></div></section>'
         '<section class="block" style="padding-top:0"><div class="wrap"><h2 class="serif h2">What it costs</h2>'
         '<div class="offer">'
-        '<div class="tier"><h3>Listed on Loupe</h3><div class="amt">Free</div><p class="muted">No commission on your sales</p>'
+        '<div class="tier"><h3>Listed on Loupe</h3><div class="amt serif">Free</div><p class="muted">No commission on your sales</p>'
         "<ul><li>Your pieces in the app and on this site, linked to your own shop</li>"
         "<li>A private card with your numbers next to everyone else's</li><li>Leave whenever you like</li></ul>"
         f'<a class="btn btn-ghost" href="{mail("List our label on Loupe")}">Ask to be listed</a></div>'
-        f'<div class="tier"><h3>Price check report</h3><div class="amt">${REPORT_PRICE}</div><p class="muted">Once, for one label</p>'
+        f'<div class="tier"><h3>Price check report</h3><div class="amt serif">${REPORT_PRICE}</div><p class="muted">Once, for one label</p>'
         "<ul><li>Where you price in each category, against labels like yours</li>"
         "<li>How much the labels around you mark down, and how often</li>"
         "<li>The shape of your range beside theirs</li><li>A 30 minute call to go through it</li></ul>"
         f'<a class="btn" href="{mail("Price check report")}">Ask for a report</a></div>'
-        f'<div class="tier"><h3>Peer watch</h3><div class="amt">${MONTHLY_PRICE}</div><p class="muted">Per month. Not open yet</p>'
+        f'<div class="tier"><h3>Peer watch</h3><div class="amt serif">${MONTHLY_PRICE}</div><p class="muted">Per month. Not open yet</p>'
         "<ul><li>The report, updated every month</li><li>A peer group you choose</li></ul>"
         "<p>We will open this once a few labels tell us they want it. No card needed to join the list.</p><br>"
         f'<a class="btn btn-ghost" href="{mail("Peer watch list")}">Join the list</a></div>'
