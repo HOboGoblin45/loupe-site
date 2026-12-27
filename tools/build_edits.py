@@ -126,7 +126,7 @@ EDITS = [
         "lead": "Lace, corsets and bustiers from independent labels, for the night when a dress is too much.",
         "tip": "Corsets run by bust and waist, so measure both. If you are between sizes, ask the label how much the lacing gives.",
         "rule": lambda p: p["category"] == "tops" and named(p, r"\blace\b|corset|bustier")
-        and not named(p, r"lace[- ]?up|\bbra\b|bralette|thong|brief|boyleg|bodysuit|sock|\btees?\b|t-shirt|bikini|shawl|abaya|denim|leotard|polo"),
+        and not named(p, r"lace[- ]?up|\bbra\b|bralette|thong|brief|boyleg|bodysuit|sock|\btees?\b|t-shirt|bikini|shawl|abaya|denim|leotard|polo|windbreaker"),
     },
 ]
 
@@ -264,9 +264,20 @@ def render_edit(edit: dict, picks: list[dict], live: list[dict]) -> str:
     return shell(f'{edit["title"]} | Loupe', desc, f"/edits/{slug}/", crumb, body, ld)
 
 
+def covers(live: list[dict], picks: dict[str, list[dict]]) -> dict[str, str]:
+    """One photo per edit, never the same one twice: the edits overlap, so the
+    first piece of one is often the first piece of the next."""
+    used: dict[str, str] = {}
+    for e in live:
+        photos = [p["imageUrl"] for p in picks[e["slug"]]]
+        used[e["slug"]] = next((u for u in photos if u not in used.values()), photos[0])
+    return used
+
+
 def render_edits_index(live: list[dict], picks: dict[str, list[dict]]) -> str:
+    cover = covers(live, picks)
     tiles = "".join(
-        f'<a class="card" href="/edits/{e["slug"]}/"><div class="ph"><img src="{B.esc(picks[e["slug"]][0]["imageUrl"])}" '
+        f'<a class="card" href="/edits/{e["slug"]}/"><div class="ph"><img src="{B.esc(cover[e["slug"]])}" '
         f'alt="" loading="lazy" width="300" height="400"></div><div class="m"><div class="nm">{B.esc(e["name"])}</div>'
         f'<div class="pr">{len(picks[e["slug"]])} pieces</div></div></a>' for e in live)
     lead = "What to wear when there is a date on the calendar, from independent labels only."

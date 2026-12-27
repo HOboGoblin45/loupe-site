@@ -63,6 +63,19 @@ class Pages(unittest.TestCase):
         page = E.render_edit(E.EDITS[0], [piece("Silk Midi", brand="No Such Label Here")], E.EDITS)
         self.assertNotIn("/brands/no-such-label-here.html", page)
 
+    def test_edits_that_share_a_first_piece_get_different_covers(self):
+        def shot(n):
+            return {"imageUrl": f"https://cdn.shopify.com/{n}.jpg"}
+        two = [{"slug": "a"}, {"slug": "b"}, {"slug": "c"}]
+        got = E.covers(two, {"a": [shot(1)], "b": [shot(1), shot(2)], "c": [shot(1)]})
+        self.assertNotEqual(got["a"], got["b"])
+        self.assertEqual(got["c"], shot(1)["imageUrl"])  # nothing else to show
+
+    def test_a_lace_windbreaker_is_not_a_lace_top(self):
+        rule = next(e["rule"] for e in E.EDITS if e["slug"] == "lace-and-corset-tops")
+        self.assertTrue(rule({"category": "tops", "name": "Lace Kite Top"}))
+        self.assertFalse(rule({"category": "tops", "name": "Lace and stud windbreaker"}))
+
     def test_names_are_escaped(self):
         cat = catalog()
         cat["products"].append(piece('Silk Midi </script><b>"x"', brand="Evil"))
