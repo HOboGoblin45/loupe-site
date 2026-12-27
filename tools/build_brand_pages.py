@@ -189,7 +189,7 @@ FOOTER_HTML = (
     '<nav class="foot-links"><a href="/brands/">All brands</a><a href="/#how">How it works</a>'
     f'<a href="{APP_STORE_URL}" target="_blank" rel="noopener">iPhone app</a>'
     '<a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a>'
-    '<a href="mailto:crescicharles@gmail.com">Contact</a></nav></div>'
+    '<a href="mailto:tryloupeapp@gmail.com">Contact</a></nav></div>'
     '<p class="copyright">© 2026 Loupe. Independent fashion discovery.</p></div></footer>'
 )
 
