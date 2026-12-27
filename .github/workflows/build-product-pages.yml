@@ -36,6 +36,13 @@ jobs:
       - name: Build product pages
         run: python tools/build_product_pages.py
 
+      - name: Build the occasion edits
+        # A problem here must not stop the product pages from publishing.
+        continue-on-error: true
+        run: |
+          python tools/test_edits.py
+          python tools/build_edits.py
+
       # Gate the daily rebuild on the share-link contract: the look decoder, the
       # 404 router's routes, and the per-page banner/canonical/og:image.
       - name: Test the share pages
@@ -48,8 +55,8 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           # Stage first: most changes are whole files added or deleted, which
           # `git diff` alone does not see.
-          git add -A product
-          if git diff --cached --quiet -- product; then
+          git add -A product edits for-brands sitemap.xml
+          if git diff --cached --quiet; then
             echo "No product page changes."
             exit 0
           fi

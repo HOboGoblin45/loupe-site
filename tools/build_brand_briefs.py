@@ -554,6 +554,62 @@ def money(x):
     return "$" + format(int(round(x)), ",")
 
 
+def next_steps(architecture):
+    """What to try in each category, from the price table and nothing else.
+
+    The middle half of the tier is the only yardstick. Outside it the
+    suggestion is one piece, never a line-wide change: the archive sees list
+    prices, not sales or costs, so it can say where a price is unusual and never
+    that a different one would sell. `firm` is False when the label's own
+    interval reaches back inside the middle half, and the page says so.
+    """
+    steps = []
+    for a in architecture:
+        med, lo, hi = a["median"], a["median_lo"], a["median_hi"]
+        p25, p75 = a["peer_p25"], a["peer_p75"]
+        if med < p25:
+            side, firm = "low", hi is not None and hi < p25
+        elif med > p75:
+            side, firm = "high", lo is not None and lo > p75
+        else:
+            side, firm = "middle", True
+        steps.append({"category": a["category"], "side": side, "firm": firm,
+                      "target": p25 if side == "low" else p75 if side == "high" else None})
+    return steps
+
+
+def next_steps_html(architecture):
+    by_cat = {a["category"]: a for a in architecture}
+    items = []
+    for s in next_steps(architecture):
+        a, cat = by_cat[s["category"]], E(plural_cat(s["category"]).capitalize())
+        mid = f'{money(a["peer_p25"])} to {money(a["peer_p75"])}'
+        if s["side"] == "middle":
+            body = (f'Your typical price is {money(a["median"])}, inside the {mid} range where half '
+                    f'of the other labels\' pieces sit. Nothing here suggests a change.')
+        elif s["side"] == "low":
+            body = (f'Your typical price is {money(a["median"])}, below the {mid} '
+                    f'range where half of the other labels\' pieces sit. Try pricing your next new '
+                    f'piece near {money(s["target"])}, and leave the rest as they are.')
+        else:
+            body = (f'Your typical price is {money(a["median"])}, above the {mid} '
+                    f'range where half of the other labels\' pieces sit. If these sell well at full '
+                    f'price, keep going. If they are slow, try one new piece near {money(s["target"])}.')
+        if not s["firm"]:
+            body += (f' This rests on {a["pieces"]} pieces whose prices vary, so treat it as a '
+                     f'lead, not a verdict.')
+        items.append(f"<li><b>{cat}.</b> {body}</li>")
+    return f"""
+<div class="wrap brief"><section>
+  <div class="rule"></div>
+  <h2 class="serif">What to try next</h2>
+  <ul class="plain">{''.join(items)}</ul>
+  <p class="muted" style="margin-top:12px;font-size:13.5px">We see public prices, not your costs
+  or your sales. Check the margin first, then judge a test by whether the piece sells at full
+  price about as fast as your last similar one. Categories are broad, so compare like with like.</p>
+</section></div>"""
+
+
 # ══════════════════════════════════════════════════════════════════════════════
 # page
 # ══════════════════════════════════════════════════════════════════════════════
@@ -565,7 +621,9 @@ margin:12px 0 14px;max-width:20ch;}
 .basis{display:inline-block;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;
 font-weight:700;color:var(--muted);background:var(--white);border:1px solid var(--line);
 border-radius:99px;padding:2px 9px;margin-left:8px;white-space:nowrap;vertical-align:2px;}
-h2 .basis{vertical-align:5px;}
+h2 .basis{vertical-align:5px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;}
+.brief .scroll{overflow-x:auto;}
+@media(max-width:620px){.nav{gap:16px;}.nav .muted{text-align:right;line-height:1.35;}.brief .scroll table{min-width:560px;}}
 .mono{font-variant-numeric:tabular-nums;}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:18px;}
 .stamp{font-size:12px;color:var(--muted);letter-spacing:.2px;}
@@ -668,11 +726,9 @@ def render(b, tier, figs):
 <div class="wrap brief"><div class="hero" style="padding:38px 0 20px">
   <div class="eyebrow">{E(b['brand'])} &middot; {E(date)}</div>
   <h1 class="serif headline">{E(hl)}</h1>
-  <p class="lead">Measured against {peers} other independent labels' own storefronts on
-  {E(tier['window_end'])} &mdash; {tier['pieces']:,} pieces, from {tier['snapshots']} daily
-  snapshots taken since {E(tier['window_start'])}. Every label in that comparison runs its own
-  store and sets its own prices: no department stores, no chains, no marketplaces. Every number
-  below carries the sample it came from and says which of three things it is made of.</p>
+  <p class="lead">We compared your prices with {tier['pieces']:,} pieces from {peers} other
+  independent labels, using their own shops on {E(tier['window_end'])}. We call that group the
+  tier. There are no department stores, chains or marketplaces in it.</p>
 </div></div>""")
 
     # ── 1. price position ────────────────────────────────────────────────────
@@ -702,18 +758,17 @@ def render(b, tier, figs):
 <div class="wrap brief"><section style="border-top:none;padding-top:0">
   <div class="rule"></div>
   <h2 class="serif">Where you price{basis("descriptive")}</h2>
-  <p class="muted">Your median against the tier's, category by category. <b>Above</b> is the
-  share of the tier's pieces in that category priced below your median &mdash; your own pieces
-  are removed from the comparison, so this is you against everyone else, not you against a
-  distribution you are part of. The intervals are what the spread of your own price list does
-  to its median; they are not a guess about pieces we never saw.{front_note}</p>
-  <table><thead><tr><th>Category</th><th>Your pieces</th><th>Your median</th><th>95% CI</th>
+  <p class="muted">The median is your middle price: half your pieces cost more and half cost
+  less. <b>Above</b> is the share of other labels' pieces that cost less than your median. Your
+  own pieces are left out of the comparison. Each 95% CI is the range the figure could move in,
+  given how much your own prices vary.{front_note}</p>
+  <div class="scroll"><table><thead><tr><th>Category</th><th>Your pieces</th><th>Your median</th><th>95% CI</th>
   <th>Tier median</th><th>Tier 25th&ndash;75th</th><th>Above</th><th>95% CI</th></tr></thead>
-  <tbody>{''.join(rows)}</tbody></table>
-  <p class="muted" style="margin-top:12px;font-size:13.5px">Sitting anywhere in particular is
-  not a virtue. Sitting in two different places in two of your own categories usually is not a
-  decision anyone made.</p>
+  <tbody>{''.join(rows)}</tbody></table></div>
+  <p class="muted" style="margin-top:12px;font-size:13.5px">High or low is not good or bad by
+  itself. If one category sits far from another, check that you meant it.</p>
 </section></div>""")
+    out.append(next_steps_html(b["architecture"]))
 
     # ── 2. what the tier did on price ────────────────────────────────────────
     held, hlo, hhi = tier["md_held"]
@@ -842,8 +897,8 @@ def render(b, tier, figs):
   <p class="muted">Your shelf on {E(tier['window_end'])} against everyone else's on the same
   day. <b>Tier</b> again excludes your own pieces. These are counts of what we hold, not
   estimates, so they carry their sample and no interval.{front_note}</p>
-  <table><thead><tr><th>Category</th><th>Your pieces</th><th>Your share</th>
-  <th>Tier share</th><th>Difference</th></tr></thead><tbody>{''.join(mrows)}</tbody></table>
+  <div class="scroll"><table><thead><tr><th>Category</th><th>Your pieces</th><th>Your share</th>
+  <th>Tier share</th><th>Difference</th></tr></thead><tbody>{''.join(mrows)}</tbody></table></div>
   <p class="muted" style="margin-top:14px">Your prices run <b>{v_spread}</b> from the 10th
   to the 90th percentile across {b['shelf']} pieces, median <b>{v_med_all}</b>
   (95% CI {cif("median.brand")}). The tier runs
@@ -1041,7 +1096,13 @@ def main():
                          "briefs still build; they just say less about how much of a store "
                          "we can see.")
     ap.add_argument("--allow-shallow", action="store_true")
+    ap.add_argument("--since", default=None, metavar="YYYY-MM-DD",
+                    help="first day of the measured window. Use a day after the last "
+                         "sampling change, so that arrivals mean one thing throughout. "
+                         "Older snapshots are still read to tell a new piece from a return.")
     args = ap.parse_args()
+    if args.since:
+        bli.ERA_START = dt.date.fromisoformat(args.since).isoformat()
 
     bli.FEED_REPO = pathlib.Path(args.feed)
     if not (bli.FEED_REPO / ".git").exists():
