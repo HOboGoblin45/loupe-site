@@ -1041,7 +1041,13 @@ def main():
                          "briefs still build; they just say less about how much of a store "
                          "we can see.")
     ap.add_argument("--allow-shallow", action="store_true")
+    ap.add_argument("--since", default=None, metavar="YYYY-MM-DD",
+                    help="first day of the measured window. Use a day after the last "
+                         "sampling change, so that arrivals mean one thing throughout. "
+                         "Older snapshots are still read to tell a new piece from a return.")
     args = ap.parse_args()
+    if args.since:
+        bli.ERA_START = dt.date.fromisoformat(args.since).isoformat()
 
     bli.FEED_REPO = pathlib.Path(args.feed)
     if not (bli.FEED_REPO / ".git").exists():
