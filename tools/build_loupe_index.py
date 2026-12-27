@@ -777,10 +777,31 @@ def price_runs(days, order, feed_repo):
                 cur = []
             cur.append((d, p))
         segs.append(cur)
-        runs[pid] = max(segs, key=len)
+        runs[pid] = without_drift(max(segs, key=len))
 
     return {"clean": clean, "voided": voided, "voided_days": voided_days,
             "runs": runs, "prow": prow}
+
+
+def without_drift(seg):
+    """The run with every step too small to be a decision taken out.
+
+    Many shops show US visitors a price converted at the day's exchange rate, so
+    it slides by a fraction of a percent a day. Comparing only the first price
+    with the last let a few weeks of that pass MIN_MEANINGFUL_MOVE and count as a
+    markdown nobody made. Each step between two readings is judged on its own:
+    under the threshold it is dropped, over it is kept in full. The last price
+    stays as read, so earlier ones are restated at the end of the window's rate.
+    """
+    out, scale = [], 1.0
+    for i in range(len(seg) - 1, -1, -1):
+        d, p = seg[i]
+        if i < len(seg) - 1:
+            step = seg[i + 1][1] / p
+            if abs(step - 1) <= MIN_MEANINGFUL_MOVE:
+                scale *= step
+        out.append((d, p * scale))
+    return out[::-1]
 
 
 def run_verdict(seg):
