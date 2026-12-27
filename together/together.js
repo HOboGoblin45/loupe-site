@@ -139,7 +139,7 @@
   function piece(p, extra) {
     var href = p.productId ? '/product/' + encodeURIComponent(p.productId) + '/' : null;
     return el('div', { class: 'piece' }, [
-      el(href ? 'a' : 'div', { href: href }, [el('span', { class: 'photo' }, [photo(p)]), words(p)])
+      el(href ? 'a' : 'div', { class: 'card', href: href }, [el('span', { class: 'photo' }, [photo(p)]), words(p)])
     ].concat(extra || []));
   }
   function grid(items, extra) {
@@ -211,7 +211,7 @@
       document.title = ask.question + ' · Loupe';
 
       show([
-        el('p', { class: 'kicker', text: 'A friend is asking' }),
+        el('p', { class: 'eyebrow', text: 'A friend is asking' }),
         el('h1', { class: 'serif', text: ask.question }),
         counts ? el('p', { class: 'lead', role: 'status', text: verdict(counts, total, items) }) : null,
         !counts && ask.open ? el('p', { class: 'lead', text: 'Vote to see what everyone else said.' }) : null,
@@ -256,7 +256,7 @@
     function intro() {
       document.title = 'Do we have the same taste? · Loupe';
       show([
-        el('p', { class: 'kicker', text: 'Taste Match' }),
+        el('p', { class: 'eyebrow', text: 'Taste Match' }),
         el('h1', { class: 'serif', text: 'Do we have the same taste?' }),
         el('p', { class: 'lead', text: 'Your friend swiped ' + round.items.length + ' pieces. Swipe the same ones to see where you agree. It takes about a minute.' }),
         grid(round.items.slice(0, 2)),
@@ -318,7 +318,7 @@
       var focus = document.activeElement && document.activeElement.textContent;
 
       show([
-        el('p', { class: 'kicker', role: 'status', text: (i + 1) + ' of ' + total }),
+        el('p', { class: 'count', role: 'status', text: (i + 1) + ' of ' + total }),
         el('div', { class: 'progress', 'aria-hidden': 'true' }, round.items.map(function (_, k) { return el('i', { class: k < i ? 'done' : '' }); })),
         el('div', { class: 'deck' }, [
           next ? el('div', { class: 'swipe back', 'aria-hidden': 'true' }, [el('span', { class: 'photo' }, [photo(next)]), words(next)]) : null,
@@ -340,7 +340,7 @@
             function (e) { var typed = input.value; finish(failure(e.message)).value = typed; });
       });
       show([
-        el('p', { class: 'kicker', text: 'All done' }),
+        el('p', { class: 'eyebrow', text: 'All done' }),
         el('h1', { class: 'serif', text: 'Who’s this from?' }),
         el('p', { class: 'lead', text: 'Add your first name so your friend knows it was you, or leave it empty.' }),
         el('label', { for: 'name', text: 'First name (optional)' }),
