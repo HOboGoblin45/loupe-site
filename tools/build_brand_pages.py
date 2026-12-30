@@ -403,7 +403,7 @@ def build_lead(stats: dict) -> str:
     colors_txt = ", ".join(stats["top_colors"])
     return (
         f"{stats['brand']} is an independent label on Loupe, best known on the app for {cats_txt}. "
-        f"With {n} {piece_word} in the current feed and a {stats['band']} price range "
+        f"With {n} {piece_word} in the current feed and {'an' if stats['band'][0] in 'aeiou' else 'a'} {stats['band']} price range "
         f"(${stats['lo']}–${stats['hi']}, typically around ${stats['median']}), "
         f"it's the kind of brand you won't find on every other shopping app. "
         f"Their palette leans {colors_txt}."
