@@ -26,4 +26,5 @@ assert(!/(src|href)="https?:/.test(connect), 'nothing from another site may load
 
 for (const page of ['privacy.html', 'terms.html']) assert(/TikTok or Instagram/.test(read(page)), `${page}: says what connecting does`);
 assert(!read('privacy.html').includes('social network connections'), 'privacy.html: no longer true');
+for (const gone of ['at least 50 users', 'Settings → Privacy', 'plus 30 days after deletion', 'never included in any report']) assert(!read('privacy.html').includes(gone), `privacy.html promises what Loupe does not do: ${gone}`);
 console.log('connect pages: ok');
