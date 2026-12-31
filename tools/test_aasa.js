@@ -40,7 +40,9 @@ const APP_ID = '52SKBHZK3L.com.crescicharles.loupe';
 // nothing — where today Safari renders the entire look from the link and offers
 // a Get Loupe button. A claimed-but-unrouted path is a silent downgrade of the
 // one distribution channel Loupe has.
-const REQUIRED_PATHS = ['/u/*', '/product/*', '/brand/*'];
+// /shared/tiktok is not a screen. TikTok opens it when she is done posting, and the app's
+// native TikTok kit reads the answer (loupe-app modules/loupe-share).
+const REQUIRED_PATHS = ['/u/*', '/product/*', '/brand/*', '/shared/tiktok*'];
 const MUST_NOT_CLAIM = ['/look/*'];
 
 let failures = 0;
